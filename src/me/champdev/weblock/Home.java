@@ -2625,6 +2625,10 @@ public class Home extends Activity {
         secBox.addView(settingRow(R.drawable.ic_people, App.t(R.string.profile_settings), App.t(R.string.profile_settings_help), profileValue, v -> startActivity(new Intent(this, ProfilesActivity.class))));
         profileValue.setText(Profiles.active() == null ? "" : Profiles.active().name);
         profileValue.setTextColor(GREEN);
+        TextView serversValue = new TextView(this);
+        secBox.addView(settingRow(R.drawable.ic_folder, App.t(R.string.dav_title), App.t(R.string.dav_help), serversValue, v -> DavUi.servers(this, this::rebuild)));
+        serversValue.setText(DavUi.value());
+        serversValue.setTextColor(Servers.all().isEmpty() ? MUTED : GREEN);
         single(R.drawable.ic_folder);   // first: where the sites and channels come from
         TextView sourcesValue = new TextView(this);
         secBox.addView(settingRow(R.drawable.ic_folder, App.t(R.string.sources_title), App.t(R.string.sources_settings_help), sourcesValue, v -> openSources()));

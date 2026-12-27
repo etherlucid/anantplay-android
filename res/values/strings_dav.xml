@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dav_title">Sync servers</string>
+    <string name="dav_help">Keep profiles on a WebDAV server of your own, so Continue watching, lists and settings follow the person to every device.</string>
+    <string name="dav_none">None</string>
+    <string name="dav_count">%1$d servers</string>
+    <string name="dav_add_webdav">Add WebDAV server…</string>
+    <string name="dav_checking">Checking…</string>
+    <string name="dav_name_hint">Name (optional)</string>
+    <string name="dav_server_hint">https://server/folder</string>
+    <string name="dav_user_hint">Username</string>
+    <string name="dav_pass_hint">Password</string>
+    <string name="dav_connect_msg">The address of a folder on your WebDAV server (Nextcloud, ownCloud, Synology, rclone…). The profiles are kept in it.</string>
+    <string name="dav_profiles_on">Profiles on this server</string>
+    <string name="dav_nothing_new">Nothing new on this server: its profiles are all here.</string>
+    <string name="dav_added">Profile added</string>
+    <string name="dav_logins">Include logins: %1$s</string>
+    <string name="dav_logins_title">Include logins</string>
+    <string name="dav_logins_msg">Simkl, Trakt, subtitle keys and IPTV logins are kept on this device unless this is on. When it is on they are stored on your server as plain text in the profile\'s file.</string>
+    <string name="dav_remove">Remove server</string>
+    <string name="dav_remove_msg">Its profiles stay on this device and stop syncing. What is on the server stays there.</string>
+    <string name="dav_removed">Server removed</string>
+    <string name="dav_synced">Synced</string>
+    <string name="dav_stored_on">Stored on</string>
+    <string name="dav_this_device">This device only</string>
+    <string name="dav_add_server">Add a server…</string>
+    <string name="dav_offline">The server can\'t be reached: using the copy on this device.</string>
+    <string name="dav_delete_here">Delete here</string>
+    <string name="dav_delete_everywhere">Delete here and on the server</string>
+    <string name="dav_busy">The server keeps changing the file. Try again.</string>
+    <string name="dav_bad_file">A sync file on the server can\'t be read.</string>
+    <string name="dav_cant_reach">The server can\'t be reached.</string>
+    <string name="dav_no_folder">The folder isn\'t on the server, and it couldn\'t be made.</string>
+    <string name="dav_login_wrong">The server did not accept the username or password.</string>
+    <string name="dav_server_error">The server answered %1$d.</string>
+    <string name="dav_bad_url">The address must start with http:// or https://.</string>
+    <string name="dav_server_gone">Server removed</string>
+</resources>

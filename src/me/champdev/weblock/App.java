@@ -118,7 +118,10 @@ public class App extends Application {
         // on Settings, About, the version line) is the other setting and stays.
         // Main process only: a WebView sandbox process also runs onCreate and must not lock an unlock already given
         if (android.os.Build.VERSION.SDK_INT < 28 || getPackageName().equals(getProcessName())) prefs.edit().putBoolean("adult", false).apply();   // getProcessName is Android 9+: on 8 it would crash every start
+        Servers.init();
         Profiles.init();
+        DavSync.init();
+        if (android.os.Build.VERSION.SDK_INT < 28 || getPackageName().equals(getProcessName())) io.execute(DavSync::sync);   // the profile in use, from its server
         Update.schedule(this, false);   // the hourly check, with the app closed too
         // A new version may read things the kept brand file (6 hours) and index copies (12 hours) do not have yet: after an
         // update the brand file is fetched again, and the indexes count as old so the next start fetches them (their lists follow)
@@ -168,13 +171,14 @@ public class App extends Application {
             };
 
             @Override public void onActivityStarted(Activity a) {
-                visible++;
+                if (visible++ == 0) DavSync.ifStale();
                 main.removeCallbacks(idleStop);
                 if (prefs.getBoolean("warp", true) && Warp.state == Warp.State.OFF) Warp.start();
             }
 
             @Override public void onActivityStopped(Activity a) {
                 if (--visible != 0) return;
+                DavSync.ifDirty();   // what changed goes to the server
                 main.postDelayed(idleStop, 120000);
                 if (!a.isChangingConfigurations()) prefs.edit().putBoolean("adult", false).apply();   // the app left the screen: 18+ shown for this app open is locked again
             }

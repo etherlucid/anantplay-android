@@ -93,8 +93,43 @@ final class Profiles {
     static boolean ask() { return store.getBoolean("ask", true); }
     static void setAsk(boolean on) { store.edit().putBoolean("ask", on).apply(); }
 
-    /** What to call a profile's source under its name. In this version only "" (this device) exists. */
-    static String sourceName(String source) { return source; }
+    /** What is shown under a profile's name: the server it is kept on, nothing for a profile of this device only. */
+    static String sourceName(String source) {
+        if (source.isEmpty()) return "";
+        Servers.Server s = Servers.get(source);
+        return s == null ? App.t(R.string.dav_server_gone) : s.name;
+    }
+
+    /** Set by switchTo: why the server could not be reached (the saved copy is used then), null when it could or there is no server. */
+    static volatile String syncNote;
+
+    /** A profile's data ({key: {t, v}}): live in the preferences for the one in use, else the file it was put away in. */
+    static JSONObject data(String id) throws IOException, JSONException {
+        synchronized (LOCK) {
+            Profile a = active();
+            return a != null && a.id.equals(id) ? ProfileData.read(true) : read(id);
+        }
+    }
+
+    static void putData(String id, JSONObject data) throws IOException {
+        synchronized (LOCK) { write(id, data); }
+    }
+
+    /** A profile that already exists elsewhere (on a server), added here with its data. */
+    static Profile addExisting(String id, String name, int color, String source, JSONObject data) throws IOException {
+        synchronized (LOCK) {
+            Profile p = new Profile();
+            p.id = id;
+            p.name = name;
+            p.color = color;
+            p.source = source;
+            List<Profile> list = all();
+            list.add(p);
+            save(list);
+            write(id, data);
+            return p;
+        }
+    }
 
     static boolean needsPicker() { return !chosen && ask() && all().size() > 1; }
 
@@ -130,6 +165,7 @@ final class Profiles {
             for (int i = 0; i < list.size(); i++) if (list.get(i).id.equals(id)) list.remove(i--);
             save(list);
             file(id).delete();
+            DavSync.forget(id);
             return true;
         }
     }
@@ -140,16 +176,24 @@ final class Profiles {
             Profile now = active(), next = get(id);
             if (next == null) return false;
             if (now != null && now.id.equals(id)) return true;
+            syncNote = null;
+            Dav.quick = true;   // a server that is away must not hold the picker up
             try {
-                if (now != null) write(now.id, ProfileData.read(true));   // put away first: if this fails nothing was changed
-                JSONObject data = read(next.id);
-                ProfileData.replace(data);
-            } catch (IOException | JSONException e) {
-                return false;
+                if (now != null && !now.source.isEmpty()) DavSync.sync(now);   // what changed goes to the server first (kept for later if it can't)
+                try {
+                    if (now != null) write(now.id, ProfileData.read(true));   // put away: if this fails nothing was changed
+                    JSONObject data = read(next.id);
+                    ProfileData.replace(data);
+                } catch (IOException | JSONException e) {
+                    return false;
+                }
+                store.edit().putString("active", id).apply();
+                Catalog.memo.clear();   // the AIOMetadata catalogs are the profile's
+                if (!next.source.isEmpty()) syncNote = DavSync.sync(next);   // and what the server has comes in
+                return true;
+            } finally {
+                Dav.quick = false;
             }
-            store.edit().putString("active", id).apply();
-            Catalog.memo.clear();   // the AIOMetadata catalogs are the profile's
-            return true;
         }
     }
 

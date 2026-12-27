@@ -107,6 +107,11 @@ public class ProfilesActivity extends Activity {
         pill.setOnClickListener(v -> { manage = !manage; build(); });
         pills.addView(pill, pillGap());
         if (manage) {
+            TextView servers = label(App.t(R.string.dav_title), App.tv ? 16 : 14, Home.MUTED, false);
+            servers.setPadding(dp(20), dp(10), dp(20), dp(10));
+            style(servers, null, dp(22));
+            servers.setOnClickListener(v -> DavUi.servers(this, this::build));
+            pills.addView(servers, pillGap());
             TextView ask = label(App.t(Profiles.ask() ? R.string.profile_ask_on : R.string.profile_ask_off), App.tv ? 16 : 14, Home.MUTED, false);
             ask.setPadding(dp(20), dp(10), dp(20), dp(10));
             style(ask, null, dp(22));
@@ -206,6 +211,7 @@ public class ProfilesActivity extends Activity {
             App.main.post(() -> {
                 busy = false;
                 if (!ok) { Toast.makeText(this, R.string.profile_switch_failed, Toast.LENGTH_LONG).show(); return; }
+                if (Profiles.syncNote != null) Toast.makeText(getApplicationContext(), R.string.dav_offline, Toast.LENGTH_LONG).show();
                 finish();
             });
         });
@@ -218,6 +224,15 @@ public class ProfilesActivity extends Activity {
         name.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(20)});
         if (p != null) name.setText(p.name);
         int[] color = {p != null ? p.color : Profiles.all().size() % Profiles.COLORS.length};
+        String[] source = {p != null ? p.source : ""};
+        TextView where = label("", App.tv ? 17 : 15, Home.TEXT, false);
+        where.setPadding(dp(14), dp(12), dp(14), dp(12));
+        style(where, null, dp(10));
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-1, -2);
+        wl.topMargin = dp(16);
+        Runnable showWhere = () -> where.setText(App.t(R.string.dav_stored_on) + ":  " + (source[0].isEmpty() ? App.t(R.string.dav_this_device) : Profiles.sourceName(source[0])));
+        showWhere.run();
+        where.setOnClickListener(v -> chooseSource(source, showWhere));
         LinearLayout dots = new LinearLayout(this);
         dots.setGravity(Gravity.CENTER);
         dots.setPadding(0, dp(18), 0, dp(6));
@@ -236,16 +251,14 @@ public class ProfilesActivity extends Activity {
         }
         paint(swatch, color[0]);
         AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle(App.t(p == null ? R.string.profile_new : R.string.profile_edit))
-            .setView(WebActivity.box(this, name, dots)).setPositiveButton(android.R.string.ok, null).setNegativeButton(android.R.string.cancel, null);
+            .setView(WebActivity.box(this, name, where, dots)).setPositiveButton(android.R.string.ok, null).setNegativeButton(android.R.string.cancel, null);
         if (p != null && Profiles.all().size() > 1 && !p.id.equals(Profiles.active().id)) b.setNeutralButton(App.t(R.string.profile_delete), (d, i) -> confirmDelete(p));
         AlertDialog d = b.show();
         d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String n = name.getText().toString().trim();
             if (n.isEmpty()) { name.setError(App.t(R.string.profile_name_empty)); return; }
-            if (p == null) Profiles.add(n, color[0], "");
-            else { p.name = n; p.color = color[0]; Profiles.update(p); }
             d.dismiss();
-            build();
+            save(p, n, color[0], source[0]);
         });
         name.requestFocus();
     }
@@ -260,10 +273,59 @@ public class ProfilesActivity extends Activity {
         }
     }
 
+    /** Where a profile is kept: this device, or one of the servers (or add one first). */
+    private void chooseSource(String[] source, Runnable shown) {
+        List<Servers.Server> servers = Servers.all();
+        String[] items = new String[servers.size() + 2];
+        items[0] = App.t(R.string.dav_this_device);
+        for (int i = 0; i < servers.size(); i++) items[i + 1] = servers.get(i).name;
+        items[items.length - 1] = App.t(R.string.dav_add_server);
+        new AlertDialog.Builder(this).setTitle(App.t(R.string.dav_stored_on)).setItems(items, (d, i) -> {
+            if (i == items.length - 1) DavUi.servers(this, () -> chooseSource(source, shown));
+            else { source[0] = i == 0 ? "" : servers.get(i - 1).id; shown.run(); }
+        }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    /** Adds a profile (p null) or changes one, moving it to or from a server when "Stored on" changed. */
+    private void save(Profiles.Profile p, String name, int color, String source) {
+        if (p == null) {
+            Profiles.Profile added = Profiles.add(name, color, source);
+            build();
+            if (!source.isEmpty()) App.io.execute(() -> report(DavSync.upload(added, Servers.get(source), new org.json.JSONObject())));
+            return;
+        }
+        boolean moved = !p.source.equals(source), looks = !p.name.equals(name) || p.color != color;
+        String before = p.source;
+        p.name = name;
+        p.color = color;
+        busy = true;
+        App.io.execute(() -> {
+            String err = null;
+            if (moved && !source.isEmpty()) {   // to a server: its data goes up first; if that fails the profile stays where it was
+                try { err = DavSync.upload(p, Servers.get(source), Profiles.data(p.id)); } catch (java.io.IOException | org.json.JSONException e) { err = App.t(R.string.dav_bad_file); }
+            }
+            if (err == null) { p.source = source; Profiles.update(p); if (!moved && looks && !source.isEmpty()) DavSync.renamed(p); }
+            else p.source = before;
+            String shown = err;
+            App.main.post(() -> { busy = false; if (shown != null) Toast.makeText(this, shown, Toast.LENGTH_LONG).show(); build(); });
+        });
+    }
+
+    private void report(String err) {
+        if (err != null) App.main.post(() -> Toast.makeText(this, err, Toast.LENGTH_LONG).show());
+    }
+
     private void confirmDelete(Profiles.Profile p) {
-        new AlertDialog.Builder(this).setTitle(App.t(R.string.profile_delete)).setMessage(App.t(R.string.profile_delete_msg, p.name))
-            .setPositiveButton(android.R.string.ok, (d, i) -> { Profiles.remove(p.id); build(); })
-            .setNegativeButton(android.R.string.cancel, null).show();
+        Servers.Server s = Servers.get(p.source);
+        AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle(App.t(R.string.profile_delete)).setMessage(App.t(R.string.profile_delete_msg, p.name))
+            .setPositiveButton(App.t(s == null ? R.string.profile_delete : R.string.dav_delete_here), (d, i) -> { Profiles.remove(p.id); build(); })
+            .setNegativeButton(android.R.string.cancel, null);
+        if (s != null) b.setNeutralButton(App.t(R.string.dav_delete_everywhere), (d, i) -> App.io.execute(() -> {
+            String err = DavSync.deleteRemote(s, p.id);
+            if (err == null) Profiles.remove(p.id);
+            App.main.post(() -> { if (err != null) Toast.makeText(this, err, Toast.LENGTH_LONG).show(); build(); });
+        }));
+        b.show();
     }
 
     // ---- looks ----
