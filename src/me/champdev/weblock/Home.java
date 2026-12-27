@@ -78,6 +78,7 @@ public class Home extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        if (state == null && getClass() == Home.class && Profiles.needsPicker()) startActivity(new Intent(this, ProfilesActivity.class));   // Who's watching?, once per start
         if (GifView.on()) GifView.prefetch();   // the loading cats (Settings, Loading screen), fetched once
         else App.io.execute(() -> {   // cats off: nothing kept, so the folder goes and this is one look from then on
             java.io.File dir = new java.io.File(getFilesDir(), "gif");
@@ -2619,6 +2620,11 @@ public class Home extends Activity {
     }
 
     void settingsTab() {
+        single(R.drawable.ic_people);   // who is watching: the data below is theirs
+        TextView profileValue = new TextView(this);
+        secBox.addView(settingRow(R.drawable.ic_people, App.t(R.string.profile_settings), App.t(R.string.profile_settings_help), profileValue, v -> startActivity(new Intent(this, ProfilesActivity.class))));
+        profileValue.setText(Profiles.active() == null ? "" : Profiles.active().name);
+        profileValue.setTextColor(GREEN);
         single(R.drawable.ic_folder);   // first: where the sites and channels come from
         TextView sourcesValue = new TextView(this);
         secBox.addView(settingRow(R.drawable.ic_folder, App.t(R.string.sources_title), App.t(R.string.sources_settings_help), sourcesValue, v -> openSources()));

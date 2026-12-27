@@ -118,6 +118,7 @@ public class App extends Application {
         // on Settings, About, the version line) is the other setting and stays.
         // Main process only: a WebView sandbox process also runs onCreate and must not lock an unlock already given
         if (android.os.Build.VERSION.SDK_INT < 28 || getPackageName().equals(getProcessName())) prefs.edit().putBoolean("adult", false).apply();   // getProcessName is Android 9+: on 8 it would crash every start
+        Profiles.init();
         Update.schedule(this, false);   // the hourly check, with the app closed too
         // A new version may read things the kept brand file (6 hours) and index copies (12 hours) do not have yet: after an
         // update the brand file is fetched again, and the indexes count as old so the next start fetches them (their lists follow)

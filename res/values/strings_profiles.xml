@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_first">Me</string>
+    <string name="profile_who">Who\'s watching?</string>
+    <string name="profile_manage_title">Manage profiles</string>
+    <string name="profile_manage">Manage profiles</string>
+    <string name="profile_done">Done</string>
+    <string name="profile_add">Add profile</string>
+    <string name="profile_new">New profile</string>
+    <string name="profile_edit">Edit profile</string>
+    <string name="profile_name_hint">Name</string>
+    <string name="profile_name_empty">Type a name.</string>
+    <string name="profile_delete">Delete profile</string>
+    <string name="profile_delete_msg">Delete %1$s from this device? Its Continue watching, lists and settings are removed here.</string>
+    <string name="profile_ask_on">Ask who\'s watching at start: On</string>
+    <string name="profile_ask_off">Ask who\'s watching at start: Off</string>
+    <string name="profile_switch_failed">Couldn\'t switch profile.</string>
+    <string name="profile_settings">Profile</string>
+    <string name="profile_settings_help">Each profile has its own Continue watching, lists, sources and settings. Pick who is watching, or add and manage profiles.</string>
+</resources>

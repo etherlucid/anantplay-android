@@ -32,6 +32,8 @@
                 <data android:scheme="anantplay"/>
             </intent-filter>
         </activity>
+        <activity android:name=".ProfilesActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode"/>
         <activity android:name=".SourcesActivity" android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode"/>
         <activity android:name=".PlatformActivity" android:exported="false"
