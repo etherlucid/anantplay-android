@@ -58,6 +58,7 @@
 - Fixes for a site arrive on their own, without an app update
 
 **Yours**
+- **Profiles and sync** (this fork): a "Who's watching?" screen with a profile per person, each with their own Continue watching, lists and settings, optionally kept on your own Nextcloud or WebDAV server. *Settings, Profile and Sync servers*
 - Ships with no sites or channels: you add sources in *Settings, Sources*, or your own site or index
 - Sync with Simkl, PunchPlay, MyAnimeList and AniList; your own AIOMetadata setup for titles and lists
 - In English, Hindi, Spanish, Portuguese, German, Arabic and Indonesian. No account, no analytics. Updates itself

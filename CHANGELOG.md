@@ -2,6 +2,16 @@
 
 Only the current version is kept here: each `vX.Y.Z` tag publishes the TV and Android APKs, and this section becomes the release notes.
 
+## 2.38.0
+
+### ✨ New
+- **Profiles** ("Who's watching?"): each person has their own Continue watching, favorites, My list, sources and settings. The picker shows at start when there is more than one profile (it can be turned off); Settings has a Profile row.
+- **Sync servers**: keep profiles on a Nextcloud or WebDAV server of your own, so they follow the person to every device. Any number of servers, and any number of profiles on each. Logins (Simkl, Trakt, subtitle keys) stay on the device unless a server is set to include them.
+- **Nextcloud sign-in**: type the server's address, scan the code on the TV and approve in Nextcloud. The app gets an app password, never your own.
+
+### 🔧 Changed
+- This fork updates itself from its own releases.
+
 ## 2.37.0
 
 ### ✨ New
