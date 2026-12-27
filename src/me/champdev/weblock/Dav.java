@@ -116,6 +116,21 @@ final class Dav {
         }
     }
 
+    /** Takes a Nextcloud app password back, so it can't be used any more. Best effort. */
+    static void revoke(Servers.Server s) {
+        if (!s.nextcloud() || s.cloud.isEmpty()) return;
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL(s.cloud + "/ocs/v2.php/core/apppassword").openConnection();
+            c.setRequestMethod("DELETE");
+            c.setConnectTimeout(8000);
+            c.setReadTimeout(8000);
+            c.setRequestProperty("OCS-APIRequest", "true");
+            c.setRequestProperty("Authorization", auth(s));
+            c.getResponseCode();
+            c.disconnect();
+        } catch (IOException ignored) { }
+    }
+
     static void check(int code) throws IOException {
         if (code >= 200 && code < 300) return;
         if (code == 401 || code == 403) throw new IOException(App.t(R.string.dav_login_wrong));

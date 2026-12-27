@@ -12,14 +12,17 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * The servers profiles can be kept on, besides this device: a WebDAV server. Each holds the profiles linked to it;
+ * The servers profiles can be kept on, besides this device: a WebDAV server or a Nextcloud account. Each holds the profiles linked to it;
  * one device can use any number of servers, and each server any number of profiles. Kept on this device only.
  */
 final class Servers {
     static final class Server {
         String id, type = "webdav", name, url, user = "", pass = "";
+        /** The Nextcloud address (for taking the app password back when the server is removed); "" for plain WebDAV. */
+        String cloud = "";
         /** Whether logins (Simkl, Trakt, subtitle keys, IPTV logins) go to this server too: off, they stay on the device. */
         boolean logins;
+        boolean nextcloud() { return type.equals("nextcloud"); }
     }
 
     private static SharedPreferences store;
@@ -41,6 +44,7 @@ final class Servers {
                 s.url = o.getString("url");
                 s.user = o.optString("user");
                 s.pass = o.optString("pass");
+                s.cloud = o.optString("cloud");
                 s.logins = o.optBoolean("logins");
                 out.add(s);
             }
@@ -59,13 +63,13 @@ final class Servers {
         try {
             for (Server s : list)
                 a.put(new JSONObject().put("id", s.id).put("type", s.type).put("name", s.name).put("url", s.url).put("user", s.user)
-                    .put("pass", s.pass).put("logins", s.logins));
+                    .put("pass", s.pass).put("cloud", s.cloud).put("logins", s.logins));
         } catch (JSONException ignored) { }
         store.edit().putString("list", a.toString()).apply();
     }
 
     /** Keeps a new server (the address without a trailing slash). */
-    static Server add(String type, String name, String url, String user, String pass) {
+    static Server add(String type, String name, String url, String user, String pass, String cloud) {
         Server s = new Server();
         s.id = UUID.randomUUID().toString().substring(0, 8);
         s.type = type;
@@ -74,6 +78,7 @@ final class Servers {
         s.name = name.trim().isEmpty() ? android.net.Uri.parse(s.url).getHost() : name.trim();
         s.user = user.trim();
         s.pass = pass;
+        s.cloud = cloud;
         List<Server> list = all();
         list.add(s);
         save(list);

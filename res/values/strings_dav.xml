@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="dav_title">Sync servers</string>
-    <string name="dav_help">Keep profiles on a WebDAV server of your own, so Continue watching, lists and settings follow the person to every device.</string>
+    <string name="dav_help">Keep profiles on a Nextcloud or WebDAV server of your own, so Continue watching, lists and settings follow the person to every device.</string>
     <string name="dav_none">None</string>
     <string name="dav_count">%1$d servers</string>
+    <string name="dav_type_nextcloud">Nextcloud</string>
+    <string name="dav_type_webdav">WebDAV</string>
+    <string name="dav_add_nextcloud">Add Nextcloud…</string>
     <string name="dav_add_webdav">Add WebDAV server…</string>
     <string name="dav_checking">Checking…</string>
     <string name="dav_name_hint">Name (optional)</string>
@@ -35,4 +38,12 @@
     <string name="dav_server_error">The server answered %1$d.</string>
     <string name="dav_bad_url">The address must start with http:// or https://.</string>
     <string name="dav_server_gone">Server removed</string>
+    <string name="nc_address_msg">The address of your Nextcloud. You sign in on its own page, on your phone or computer, and approve this app there: it never sees your password.</string>
+    <string name="nc_address_hint">cloud.example.com</string>
+    <string name="nc_scan">Scan this code with your phone, sign in to Nextcloud and tap Grant access.</string>
+    <string name="nc_open_here">Open here</string>
+    <string name="nc_waiting">Waiting for you to approve…</string>
+    <string name="nc_expired">The sign-in ran out. Try again.</string>
+    <string name="nc_not_nextcloud">That address doesn\'t answer like a Nextcloud.</string>
+    <string name="nc_connected">Connected to %1$s</string>
 </resources>
